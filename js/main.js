@@ -1,44 +1,61 @@
-const root = document.documentElement;
-root.classList.add('js');
+(() => {
+  const menuButton = document.querySelector(".menu");
+  const nav = document.querySelector("#nav");
 
-// Responsive menu
-const menu = document.querySelector('.menu');
-const nav = document.querySelector('#nav');
-function setMenu(open) {
-  nav.classList.toggle('open', open);
-  menu.setAttribute('aria-expanded', open);
-  menu.textContent = open ? 'Close' : 'Menu';
-}
-menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); }
-});
+  if (menuButton && nav) {
+    const closeMenu = () => {
+      nav.classList.remove("open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.textContent = "Menu";
+    };
 
-// Scroll reveal
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-  root.classList.add('anim');
-  const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-    if (entry.isIntersecting) { entry.target.classList.add('in'); observer.unobserve(entry.target); }
-  }), { threshold: 0.1 });
-  document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-}
+    menuButton.addEventListener("click", () => {
+      const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+      nav.classList.toggle("open", !isOpen);
+      menuButton.setAttribute("aria-expanded", String(!isOpen));
+      menuButton.textContent = isOpen ? "Menu" : "Close";
+    });
 
-// Reading progress bar
-function progress() {
-  const max = root.scrollHeight - innerHeight;
-  root.style.setProperty('--progress', max > 0 ? scrollY / max : 0);
-}
-addEventListener('scroll', progress, { passive: true });
-addEventListener('resize', progress);
-progress();
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && nav.classList.contains("open")) {
+        closeMenu();
+        menuButton.focus();
+      }
+    });
 
-// Contact form: builds an email draft
-const form = document.querySelector('form');
-if (form) form.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const [name, type, msg] = ['name', 'type', 'msg'].map((id) => document.getElementById(id).value.trim());
-  const status = form.querySelector('.status');
-  if (!name || !msg) { status.textContent = 'Enter your name and some details.'; return; }
-  status.textContent = 'Opening your email app. If nothing happens, email the address above.';
-  location.href = `mailto:majidqasim06@gmail.com?subject=${encodeURIComponent(type + ' enquiry from ' + name)}&body=${encodeURIComponent(msg)}`;
-});
+    nav.addEventListener("click", (event) => {
+      if (event.target.closest("a")) closeMenu();
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 640) closeMenu();
+    });
+  }
+
+  document.querySelectorAll("[data-year]").forEach((element) => {
+    element.textContent = new Date().getFullYear();
+  });
+
+  const form = document.querySelector(".contact-form");
+  if (form) {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = form.elements.name.value.trim();
+      const type = form.elements.type.value.trim();
+      const message = form.elements.message.value.trim();
+      const status = form.querySelector(".form-status");
+
+      if (!name || !type || !message) {
+        status.textContent = "Please complete all fields before preparing the email.";
+        return;
+      }
+
+      const subject = encodeURIComponent(`Project enquiry from ${name}`);
+      const body = encodeURIComponent(
+        `Name: ${name}\nProject type: ${type}\n\nProject details:\n${message}`
+      );
+      status.textContent = "Your email app should open with the enquiry ready to review.";
+      window.location.href = `mailto:majidqasim06@gmail.com?subject=${subject}&body=${body}`;
+    });
+  }
+})();
