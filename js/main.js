@@ -28,7 +28,7 @@
     });
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 640) closeMenu();
+      if (window.innerWidth > 760) closeMenu();
     });
   }
 
@@ -58,4 +58,24 @@
       window.location.href = `mailto:majidqasim06@gmail.com?subject=${subject}&body=${body}`;
     });
   }
+})();
+// Fade content in as it scrolls into view. Without JavaScript everything stays visible.
+(() => {
+  if (!("IntersectionObserver" in window)) return;
+  const items = document.querySelectorAll(
+    ".intro-grid > div, .section-heading, .service-row, .detail-content, .detail-side, .process-list li, .closing-inner, .ready-grid > div, .contact-aside, .contact-form"
+  );
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) return;
+      observer.unobserve(target);
+      target.classList.add("in");
+      // Drop the reveal classes afterwards so hover transitions work normally.
+      target.addEventListener("transitionend", (event) => {
+        if (event.target === target && event.propertyName === "transform") target.classList.remove("reveal", "in");
+      });
+    });
+  }, { threshold: 0.1 });
+  document.documentElement.classList.add("js");
+  items.forEach((item) => { item.classList.add("reveal"); observer.observe(item); });
 })();
