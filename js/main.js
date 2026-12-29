@@ -1,61 +1,63 @@
 (() => {
-  const menuButton = document.querySelector(".menu");
-  const nav = document.querySelector("#nav");
+  const body = document.body;
+  body.classList.add("page-enter");
 
-  if (menuButton && nav) {
-    const closeMenu = () => {
-      nav.classList.remove("open");
-      menuButton.setAttribute("aria-expanded", "false");
-      menuButton.textContent = "Menu";
-    };
+  const menuButton = document.querySelector(".menu-toggle");
+  const navigation = document.querySelector(".primary-nav");
 
+  if (menuButton && navigation) {
     menuButton.addEventListener("click", () => {
       const isOpen = menuButton.getAttribute("aria-expanded") === "true";
-      nav.classList.toggle("open", !isOpen);
       menuButton.setAttribute("aria-expanded", String(!isOpen));
-      menuButton.textContent = isOpen ? "Menu" : "Close";
+      navigation.classList.toggle("is-open", !isOpen);
     });
 
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && nav.classList.contains("open")) {
-        closeMenu();
-        menuButton.focus();
-      }
-    });
-
-    nav.addEventListener("click", (event) => {
-      if (event.target.closest("a")) closeMenu();
+    navigation.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        menuButton.setAttribute("aria-expanded", "false");
+        navigation.classList.remove("is-open");
+      });
     });
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 640) closeMenu();
+      if (window.innerWidth > 680) {
+        menuButton.setAttribute("aria-expanded", "false");
+        navigation.classList.remove("is-open");
+      }
     });
   }
 
-  document.querySelectorAll("[data-year]").forEach((element) => {
-    element.textContent = new Date().getFullYear();
-  });
+  const year = document.querySelector("[data-year]");
+  if (year) year.textContent = new Date().getFullYear();
 
-  const form = document.querySelector(".contact-form");
+  const revealItems = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          currentObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+    revealItems.forEach((item) => observer.observe(item));
+  } else {
+    revealItems.forEach((item) => item.classList.add("is-visible"));
+  }
+
+  const form = document.querySelector("[data-contact-form]");
   if (form) {
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const name = form.elements.name.value.trim();
-      const type = form.elements.type.value.trim();
-      const message = form.elements.message.value.trim();
-      const status = form.querySelector(".form-status");
-
-      if (!name || !type || !message) {
-        status.textContent = "Please complete all fields before preparing the email.";
-        return;
-      }
-
-      const subject = encodeURIComponent(`Project enquiry from ${name}`);
-      const body = encodeURIComponent(
-        `Name: ${name}\nProject type: ${type}\n\nProject details:\n${message}`
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const subject = encodeURIComponent("A project enquiry from " + data.get("name"));
+      const message = encodeURIComponent(
+        "Name: " + data.get("name") + "\nEmail: " + data.get("email") + "\n\nProject details:\n" + data.get("project")
       );
-      status.textContent = "Your email app should open with the enquiry ready to review.";
-      window.location.href = `mailto:majidqasim06@gmail.com?subject=${subject}&body=${body}`;
+      const note = form.querySelector("[data-form-note]");
+      if (note) note.textContent = "Your email app is opening with the enquiry ready to send.";
+      window.location.href = "mailto:hello@hearthandform.studio?subject=" + subject + "&body=" + message;
     });
   }
 })();

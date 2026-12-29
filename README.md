@@ -1,38 +1,25 @@
-# Majid Qasim — Services Website
+# Hearth & Form — Multi-page interiors website
 
-Synent Technologies Web Development Internship, Task 7.
-
-A four-page, responsive website for a WordPress and WooCommerce developer.
+A four-page responsive website built for the Synent Technologies Web Development Internship, Task 7.
 
 ## Pages
+- Home — studio introduction, selected spaces and point of view.
+- Studio — philosophy, values and working principles.
+- What we do — interior direction, spatial planning, full interior design, and finishing.
+- Contact — project enquiry form and studio contact details.
 
-- **Home** — introduction and overview of services.
-- **Services** — WordPress websites, WooCommerce stores and site improvements.
-- **Process** — four steps from brief to handover.
-- **Contact** — project enquiry form that prepares an email in the visitor's mail app.
+## Design direction
+The visual identity uses a restrained palette of charcoal, warm ivory and muted yellow. Instrument Serif gives the larger editorial statements contrast; DM Sans handles navigation and body copy. Layouts use generous spacing, asymmetry and photography rather than repetitive cards or decorative UI.
 
-## Built with
-
-- HTML
-- CSS
-- Vanilla JavaScript
-
-No build step or package installation is required.
+## Interaction and accessibility
+- Responsive navigation with keyboard-accessible controls.
+- Scroll reveals and page entrance transitions.
+- Reduced-motion preference support.
+- Semantic page landmarks, skip link, descriptive image text and visible form labels.
+- Contact form opens a pre-filled email draft; it does not submit to a server.
 
 ## Run locally
-
-From the project directory, run:
-
-```bash
-python3 -m http.server 8000
-```
-
-Then visit http://localhost:8000.
-
-## Publish
-
-The site is published with GitHub Pages from the `main` branch. Updates pushed to `main` trigger a new deployment.
+Open `index.html` in a browser, or serve the folder with any static HTTP server.
 
 ## Notes
-
-The contact form does not send or store submissions on a server. It validates the fields and opens a pre-filled email in the visitor's default mail application.
+The studio name, email address and project descriptions are fictional demo content. Photography is loaded from Unsplash.
